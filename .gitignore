@@ -1,0 +1,5 @@
+**/build-*/
+**/imgui.ini
+**/output/*.ppm
+.DS_Store
+.deps/

@@ -1,0 +1,65 @@
+include(FetchContent)
+set(CG_COMMON_DIR "${CMAKE_CURRENT_LIST_DIR}")
+set(CG_TARGET "cg-lab${CG_LAB_LEVEL}")
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Vulkan REQUIRED)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_LIBRARY_TYPE STATIC)
+FetchContent_Declare(glfw GIT_REPOSITORY https://github.com/glfw/glfw.git GIT_TAG 3.5.1 GIT_SHALLOW TRUE)
+FetchContent_Declare(vk-bootstrap GIT_REPOSITORY https://github.com/charles-lunarg/vk-bootstrap.git GIT_TAG v1.4.321 GIT_SHALLOW TRUE)
+FetchContent_Declare(VulkanMemoryAllocator GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git GIT_TAG v3.4.0 GIT_SHALLOW TRUE)
+FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui.git GIT_TAG v1.92.9 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(glfw vk-bootstrap VulkanMemoryAllocator imgui)
+add_executable(${CG_TARGET}
+  "${CG_COMMON_DIR}/main.cpp" "${CG_COMMON_DIR}/application.cpp"
+  "${CG_COMMON_DIR}/graphics.cpp" "${CG_COMMON_DIR}/graphics_internal.cpp"
+  "${CG_COMMON_DIR}/resources.cpp"
+  "${imgui_SOURCE_DIR}/imgui.cpp" "${imgui_SOURCE_DIR}/imgui_draw.cpp"
+  "${imgui_SOURCE_DIR}/imgui_tables.cpp" "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp")
+target_include_directories(${CG_TARGET} PRIVATE "${CG_COMMON_DIR}" "${imgui_SOURCE_DIR}" "${imgui_SOURCE_DIR}/backends")
+target_link_libraries(${CG_TARGET} PRIVATE glfw Vulkan::Vulkan vk-bootstrap::vk-bootstrap GPUOpen::VulkanMemoryAllocator)
+target_compile_definitions(${CG_TARGET} PRIVATE CG_LAB_LEVEL=${CG_LAB_LEVEL}
+  CG_SHADER_DIR="${CMAKE_CURRENT_BINARY_DIR}/shaders" CG_ASSET_DIR="${CG_COMMON_DIR}/assets")
+if(CG_LAB_LEVEL EQUAL 4 AND APPLE)
+  target_compile_definitions(${CG_TARGET} PRIVATE VK_ENABLE_BETA_EXTENSIONS)
+endif()
+if(MSVC)
+  target_compile_options(${CG_TARGET} PRIVATE /W4)
+else()
+  target_compile_options(${CG_TARGET} PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+endif()
+if(CG_LAB_LEVEL GREATER_EQUAL 3)
+  FetchContent_Declare(stb URL https://codeload.github.com/nothings/stb/tar.gz/6b5799bae8a1fe3792691ef4b72ae26434c3e799 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  FetchContent_MakeAvailable(stb)
+  target_include_directories(${CG_TARGET} SYSTEM PRIVATE "${stb_SOURCE_DIR}")
+endif()
+find_program(CG_GLSLC glslc HINTS "$ENV{VULKAN_SDK}/bin" REQUIRED)
+set(CG_SHADER_NAMES scene.vert scene.frag)
+set(CG_SHADER_ENV vulkan1.1)
+if(CG_LAB_LEVEL EQUAL 4)
+  list(APPEND CG_SHADER_NAMES shadow.vert)
+  set(CG_SHADER_ENV vulkan1.3)
+endif()
+set(CG_SHADER_OUTPUTS)
+foreach(shader IN LISTS CG_SHADER_NAMES)
+  set(output "${CMAKE_CURRENT_BINARY_DIR}/shaders/${shader}.spv")
+  add_custom_command(OUTPUT "${output}"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/shaders"
+    COMMAND "${CG_GLSLC}" --target-env=${CG_SHADER_ENV} -DCG_LAB_LEVEL=${CG_LAB_LEVEL}
+      "${CG_COMMON_DIR}/shaders/${shader}" -o "${output}"
+    DEPENDS "${CG_COMMON_DIR}/shaders/${shader}" VERBATIM)
+  list(APPEND CG_SHADER_OUTPUTS "${output}")
+endforeach()
+add_custom_target(cg_shaders DEPENDS ${CG_SHADER_OUTPUTS})
+add_dependencies(${CG_TARGET} cg_shaders)
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(cg_geometry_test "${CG_COMMON_DIR}/tests.cpp")
+  target_include_directories(cg_geometry_test PRIVATE "${CG_COMMON_DIR}")
+  add_test(NAME geometry_and_camera COMMAND cg_geometry_test)
+endif()
