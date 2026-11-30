@@ -19,7 +19,7 @@ inline Vec3 cross(Vec3 a, Vec3 b) {
 inline float length(Vec3 v) { return std::sqrt(dot(v,v)); }
 inline Vec3 normalize(Vec3 v) { return v * (1.0f / length(v)); }
 
-// Column-major storage matches GLSL. Vectors are columns: clip = P * V * p.
+
 struct alignas(16) Mat4 {
     std::array<float,16> data{};
     float& operator()(int row, int column) { return data[column*4+row]; }
@@ -51,11 +51,11 @@ inline Mat4 lookAt(Vec3 eye, Vec3 target, Vec3 up) {
     m(2,0)=-f.x; m(2,1)=-f.y; m(2,2)=-f.z; m(2,3)=dot(f,eye);
     return m;
 }
-// Vulkan depth is [0,1]. Flip Y in the projection for a positive-height viewport.
+
 inline Mat4 perspective(float fovRadians, float aspect, float nearZ, float farZ) {
     Mat4 m; const float t=std::tan(fovRadians*0.5f);
     m(0,0)=1.0f/(aspect*t); m(1,1)=-1.0f/t;
     m(2,2)=farZ/(nearZ-farZ); m(2,3)=farZ*nearZ/(nearZ-farZ); m(3,2)=-1.0f;
     return m;
 }
-} // namespace math
+}

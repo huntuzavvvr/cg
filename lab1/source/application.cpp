@@ -85,7 +85,7 @@ void createPipeline() {
     resources.vertexShader = resources.fragmentShader = VK_NULL_HANDLE;
 }
 
-} // namespace
+}
 
 bool initialize() {
     auto& context = graphics::internal::context;
@@ -187,7 +187,7 @@ void render(const graphics::internal::FrameData& fd) {
     const auto view = math::lookAt({2.2f,1.6f,3.8f},{0,0,0},{0,1,0});
     const auto projection = math::perspective(math::radians(50),aspect,0.1f,100);
     const auto viewProjection = projection*view;
-    // The model is fixed at the origin. prepare() waited for the previous GPU frame.
+
     std::memcpy(resources.uniform.mapped,&viewProjection,sizeof(viewProjection));
     vmaFlushAllocation(context.allocator,resources.uniform.allocation,0,sizeof(viewProjection));
     vkCmdBindDescriptorSets(fd.command_buffer,VK_PIPELINE_BIND_POINT_GRAPHICS,resources.pipelineLayout,0,1,&resources.descriptorSet,0,nullptr);
@@ -196,4 +196,4 @@ void render(const graphics::internal::FrameData& fd) {
     graphics::check(vkEndCommandBuffer(fd.command_buffer),"vkEndCommandBuffer");
 }
 
-} // namespace application
+}

@@ -17,7 +17,7 @@
 #ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable: 4100 4189 4324)
-#endif // _MSC_VER
+#endif
 #define VMA_IMPLEMENTATION
 #ifdef __clang__
 #pragma clang diagnostic push
@@ -32,7 +32,7 @@
 #endif
 #ifdef _MSC_VER
 #pragma warning(pop)
-#endif // _MSC_VER
+#endif
 
 #include <backends/imgui_impl_vulkan.h>
 
@@ -139,7 +139,7 @@ void saveCapture() {
 }
 
 VkFormat selectDepthFormat(VkPhysicalDevice physical_device) {
-	// Prefer the original format and preserve stencil support in the fallback.
+
 	const VkFormat candidates[] = {
 		VK_FORMAT_D24_UNORM_S8_UINT,
 		VK_FORMAT_D32_SFLOAT_S8_UINT,
@@ -460,8 +460,8 @@ bool rebuildSwapchain(uint32_t width, uint32_t height) {
 		}
 	}
 
-	// Presentation semaphores are indexed by acquired image, not by the frame fence.
-	// Recreate this array to match the new swapchain's image count.
+
+
 	for (auto semaphore:vk_semaphores_image_finished)
 		vkDestroySemaphore(context.device,semaphore,nullptr);
 	vk_semaphores_image_finished.assign(swapchain_images_count,VK_NULL_HANDLE);
@@ -475,7 +475,7 @@ bool rebuildSwapchain(uint32_t width, uint32_t height) {
 	return true;
 }
 
-} // namespace
+}
 
 Context context;
 
@@ -903,4 +903,4 @@ void requestCapture(const char* filename) {
 
 bool captureSucceeded() { return capture_success; }
 
-} // namespace graphics::internal
+}

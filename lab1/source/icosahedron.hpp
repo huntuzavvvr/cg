@@ -40,8 +40,8 @@ inline Mesh makeIcosahedron() {
     for (size_t f=0;f<faces.size();++f) {
         const auto& face=faces[f];
         const auto normal=math::normalize(math::cross(p[face[1]]-p[face[0]], p[face[2]]-p[face[0]]));
-        // Duplicate face corners to preserve a separate flat normal for each triangle.
-        // The polyhedron still has 12 geometric vertices, 30 edges and 20 faces.
+
+
         for (size_t c=0;c<3;++c) {
             const auto v=p[face[c]];
             const size_t i=f*3+c;
@@ -52,4 +52,4 @@ inline Mesh makeIcosahedron() {
     return mesh;
 }
 
-} // namespace geometry
+}

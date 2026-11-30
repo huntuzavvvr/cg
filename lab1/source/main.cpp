@@ -25,7 +25,7 @@ constexpr char default_window_title[] = "CG Lab 1 - Variant 11 - Icosahedron";
 
 GLFWwindow* glfw_window;
 
-} // namespace
+}
 
 int main(int argc, char** argv) {
 	int status = EXIT_SUCCESS;

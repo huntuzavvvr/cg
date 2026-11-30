@@ -10,4 +10,4 @@ void shutdown();
 void update();
 void render(const graphics::internal::FrameData& fd);
 
-} // namespace application
+}

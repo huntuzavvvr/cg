@@ -39,8 +39,8 @@ void resize(uint32_t width, uint32_t height);
 
 FrameData prepare();
 void submitAndPresent();
-// Capture the next completed frame, including ImGui, as a binary PPM image.
+
 void requestCapture(const char* filename);
 bool captureSucceeded();
 
-} // namespace graphics::internal
+}
